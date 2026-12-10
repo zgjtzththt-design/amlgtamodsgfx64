@@ -65,10 +65,10 @@ ON_MOD_PRELOAD()
         return;
     }
 
-    void* sym = aml->GetSym(hGTASA, "RwCameraSetFarClipPlane");
+    uintptr_t sym = (uintptr_t)aml->GetSym(hGTASA, "RwCameraSetFarClipPlane");
     if (sym)
     {
-        HOOK(RwCameraSetFarClipPlane, sym);
+        HOOK(RwCameraSetFarClipPlane, (void*)sym);
         logger->Info("Draw distance hook installed (x%.2f)", cfgFarClipMul->GetFloat());
     }
     else
