@@ -1,0 +1,29 @@
+name: Build AML mod
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get AML headers
+        run: |
+          git clone --depth 1 https://github.com/RusJJ/AndroidModLoader aml
+          HDR=$(dirname "$(find aml -name amlmod.h | head -n1)")
+          echo "Headers found in: $HDR"
+          mkdir -p include
+          cp -r "$HDR" include/mod
+
+      - name: Build with NDK
+        run: |
+          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_ROOT}"
+          "$NDK/ndk-build" NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk NDK_APPLICATION_MK=Application.mk
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: libGraphicsMod
+          path: libs/armeabi-v7a/libGraphicsMod.so
